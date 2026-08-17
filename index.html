@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JAS4U</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Ambient Background Music -->
+  <audio id="bgMusic" loop>
+    <source src="https://assets.mixkit.co/music/preview/mixkit-ambient-piano-and-strings-1071.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="shimmerSound">
+    <source src="https://actions.google.com/sounds/v1/magic/wind_chimes.ogg" type="audio/ogg">
+  </audio>
+
+  <!-- Shooting Stars -->
+  <div class="shooting-star star1"></div>
+  <div class="shooting-star star2"></div>
+  <div class="shooting-star star3"></div>
+
+  <div class="modal-overlay" id="my-turn-modal">
+    <div class="modal-content">Okay, let me try to type also...</div>
+  </div>
+
+  <div class="container" id="main-container">
+    
+    <!-- SCREEN 1 -->
+    <div id="screen-1" class="screen active">
+      <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; transform: translateY(-15px);">
+        <!-- Italics removed -->
+        <h1 class="brand-title">JAS4U</h1>
+        <p class="sub-greeting">Before you dive into what is inside this package,<br>I have one very important question for you:</p>
+        <h2 class="question-text">Do you accept this whole-heartedly<br>without getting mad at me?</h2>
+        <div class="btn-group">
+          <button class="btn-primary" onclick="initAudioAndProceed(2)">Yes, I do!</button>
+          <button id="no-btn" style="position: relative; transition: transform 0.2s ease-out;" onclick="initAudioAndDodge()">No</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 2: Keyboard Test & Auto Typing -->
+    <div id="screen-2" class="screen">
+      <div class="instruction-area">
+        <h2 id="instruction-title" style="font-size: 1.5rem; margin-bottom: 5px;">Test your Keyboard</h2>
+        <p id="instruction-desc" style="font-size: 0.95rem; margin-bottom: 5px;">Type: <strong>The quick brown fox jumps over the lazy dog 1234567890</strong><br>
+          <span style="color: var(--accent-pink);">Press <strong>ENTER</strong> when you are done typing.</span>
+        </p>
+        <div class="typing-box" id="test-input" contenteditable="true" placeholder="Start typing here..."></div>
+      </div>
+      <div class="keyboard-inner" id="virtual-keyboard"></div>
+      <button id="next-to-pendant" class="btn-primary" style="display:none; margin: 0 auto;" onclick="goToScreen(3)">Proceed ➜</button>
+    </div>
+
+    <!-- SCREEN 3: The Pendant Box & Revealed Question -->
+    <div id="screen-3" class="screen">
+      <div class="scene-container">
+        
+        <!-- PENDANT & BOX -->
+        <div class="pendant-fixed-zone" id="pendant-zone">
+          <div class="gift-wrapper" id="gift-wrapper" onclick="openGiftBox()">
+            <div class="gift-lid">
+              <div class="ribbon-h"></div><div class="ribbon-v"></div><div class="bow"></div>
+            </div>
+            <div class="gift-base"><div class="ribbon-v"></div></div>
+            
+            <div class="pendant-container">
+              <svg class="pendant-svg" viewBox="0 -100 120 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M 60 15 C 45 -25 20 -60 10 -100" stroke="#cbd5e1" stroke-width="1.8" stroke-dasharray="3 2" fill="none"/>
+                <path d="M 60 15 C 75 -25 100 -60 110 -100" stroke="#cbd5e1" stroke-width="1.8" stroke-dasharray="3 2" fill="none"/>
+                <ellipse cx="60" cy="15" rx="5" ry="8" stroke="#f8fafc" stroke-width="2.5" fill="none"/>
+                <circle cx="60" cy="27" r="4" fill="#cbd5e1" />
+                <circle cx="60" cy="45" r="9" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+                <circle cx="78" cy="55" r="9" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+                <circle cx="78" cy="75" r="9" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+                <circle cx="60" cy="85" r="9" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+                <circle cx="42" cy="75" r="9" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+                <circle cx="42" cy="55" r="9" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+                <circle cx="60" cy="65" r="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+                <polygon points="60,54 68,65 60,76 52,65" fill="#fbcfe8" opacity="0.6"/>
+              </svg>
+            </div>
+          </div>
+          <p id="box-instruction" class="box-instruction">Tap the gift box to open it...</p>
+        </div>
+
+        <!-- FADING SENTENCES -->
+        <div class="text-fixed-zone" id="text-zone">
+          <div id="fade-text-element" class="fade-text"></div>
+        </div>
+
+        <!-- FINAL QUESTION -->
+        <div id="final-question-area" class="final-question-area">
+          <div class="reveal-fade">
+            <h1 class="cursive-title" data-text="Jasmine D. Sabado">Jasmine D. Sabado</h1>
+          </div>
+          <div class="reveal-fade reveal-delay" style="margin-top: -15px;">
+            <h2 class="cursive-subtitle" data-text="Pwede Ba Kita Ligawan?">Pwede Ba Kita Ligawan?</h2>
+          </div>
+          <!-- Buttons moved tightly up to the question -->
+          <div class="btn-group" id="final-buttons" style="display: none; margin-top: 15px;">
+            <button class="btn-primary" onclick="handleFinalAnswer('Yes')">Yes</button>
+            <button onclick="handleFinalAnswer('No')">No</button>
+          </div>
+        </div>
+        
+      </div>
+    </div>
+
+    <!-- SCREEN 4: Outro Paper Plane Sequence -->
+    <div id="screen-4" class="screen">
+      
+      <!-- Outro Form Content -->
+      <div id="outro-content" class="outro-content">
+        <!-- Italics removed -->
+        <h1 class="brand-title" style="font-size: 3.5rem;">THANK YOU</h1>
+        <p style="font-size: 1.2rem; max-width: 650px; line-height: 1.7; margin-top: 15px; margin-bottom: 25px;">
+          Whatever your choice, my treatment for you will not change. I will always wait for you because you are worth waiting for, you know...
+        </p>
+        
+        <!-- Optional Message Box -->
+        <textarea id="optional-message" class="textarea-box" placeholder="Want to send me a message? Type here (optional)"></textarea>
+        
+        <button class="btn-primary" onclick="sendFinalMessage()">Done</button>
+      </div>
+
+      <!-- Hidden Paper Plane SVG -->
+      <div class="plane-container" id="plane-container">
+        <svg width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="#f472b6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2" fill="rgba(244, 114, 182, 0.2)"></polygon>
+        </svg>
+      </div>
+
+      <!-- Final Fading JAS4U -->
+      <div class="final-jas4u-wrapper" id="final-jas4u">
+        <div class="final-jas4u-title">JAS4U</div>
+        <div class="final-jas4u-sub">Just a special gift for you</div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    // --- Web Audio Mechanical Switch Sound Synthesizer ---
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    
+    function playCreamyThock() {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const t = audioCtx.currentTime;
+      
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const filter = audioCtx.createBiquadFilter();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(340, t);
+      osc.frequency.exponentialRampToValueAtTime(75, t + 0.05); 
+
+      filter.type = 'lowpass';
+      filter.frequency.value = 800;
+
+      gain.gain.setValueAtTime(0, t);
+      gain.gain.linearRampToValueAtTime(0.55, t + 0.005);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(t);
+      osc.stop(t + 0.1);
+    }
+
+    let audioInitialized = false;
+    function initAudio() {
+      if(!audioInitialized) {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        document.getElementById('bgMusic').volume = 0.28; 
+        document.getElementById('bgMusic').play().catch(e => console.log("Audio blocked"));
+        audioInitialized = true;
+      }
+    }
+    
+    function initAudioAndProceed(num) { initAudio(); goToScreen(num); }
+    function initAudioAndDodge() { initAudio(); dodgeButton(); }
+
+    function playShimmerSound() {
+      const ss = document.getElementById('shimmerSound');
+      ss.volume = 0.6;
+      ss.currentTime = 0;
+      ss.play().catch(()=>{});
+    }
+
+    function goToScreen(num) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(`screen-${num}`).classList.add('active');
+      if(num === 2) document.getElementById('test-input').focus();
+    }
+
+    let dodgeCount = 0;
+    function dodgeButton() {
+      const btn = document.getElementById('no-btn');
+      dodgeCount++;
+      if (dodgeCount >= 3) {
+        btn.innerText = "No, I won't get mad at you";
+        btn.style.transform = "translateX(0)";
+        btn.onclick = () => goToScreen(2);
+        return;
+      }
+      btn.style.transform = `translateX(${dodgeCount * 70}px)`;
+    }
+
+    // --- Attack Shark X66 Layout Array ---
+    const kbLayout = [
+      [{c:"Escape", l:"Esc"}, {c:"Digit1", l:"1"}, {c:"Digit2", l:"2"}, {c:"Digit3", l:"3"}, {c:"Digit4", l:"4"}, {c:"Digit5", l:"5"}, {c:"Digit6", l:"6"}, {c:"Digit7", l:"7"}, {c:"Digit8", l:"8"}, {c:"Digit9", l:"9"}, {c:"Digit0", l:"0"}, {c:"Minus", l:"-"}, {c:"Equal", l:"="}, {c:"Backspace", l:"Backspace", cls:"backspace"}, {type: "knob"}],
+      [{c:"Tab", l:"Tab", cls:"tab-key"}, {c:"KeyQ", l:"Q"}, {c:"KeyW", l:"W"}, {c:"KeyE", l:"E"}, {c:"KeyR", l:"R"}, {c:"KeyT", l:"T"}, {c:"KeyY", l:"Y"}, {c:"KeyU", l:"U"}, {c:"KeyI", l:"I"}, {c:"KeyO", l:"O"}, {c:"KeyP", l:"P"}, {c:"BracketLeft", l:"["}, {c:"BracketRight", l:"]"}, {c:"Backslash", l:"\\", cls:"backslash-key"}, {c:"Delete", l:"Del"}],
+      [{c:"CapsLock", l:"Caps", cls:"caps-key"}, {c:"KeyA", l:"A"}, {c:"KeyS", l:"S"}, {c:"KeyD", l:"D"}, {c:"KeyF", l:"F"}, {c:"KeyG", l:"G"}, {c:"KeyH", l:"H"}, {c:"KeyJ", l:"J"}, {c:"KeyK", l:"K"}, {c:"KeyL", l:"L"}, {c:"Semicolon", l:";"}, {c:"Quote", l:"'"}, {c:"Enter", l:"Enter", cls:"enter-key"}, {c:"PageUp", l:"PgUp"}],
+      [{c:"ShiftLeft", l:"Shift", cls:"lshift-key"}, {c:"KeyZ", l:"Z"}, {c:"KeyX", l:"X"}, {c:"KeyC", l:"C"}, {c:"KeyV", l:"V"}, {c:"KeyB", l:"B"}, {c:"KeyN", l:"N"}, {c:"KeyM", l:"M"}, {c:"Comma", l:","}, {c:"Period", l:"."}, {c:"Slash", l:"/"}, {c:"ShiftRight", l:"Shift", cls:"rshift-key"}, {c:"ArrowUp", l:"↑"}, {c:"PageDown", l:"PgDn"}],
+      [{c:"ControlLeft", l:"Ctrl", cls:"mod-left"}, {c:"MetaLeft", l:"Win", cls:"mod-left"}, {c:"AltLeft", l:"Alt", cls:"mod-left"}, {c:"Space", l:"", cls:"spacebar"}, {c:"AltRight", l:"Alt", cls:"mod-right"}, {c:"Fn", l:"Fn", cls:"mod-right"}, {type: "cwb"}, {c:"ArrowLeft", l:"←"}, {c:"ArrowDown", l:"↓"}, {c:"ArrowRight", l:"→"}]
+    ];
+
+    const kbContainer = document.getElementById('virtual-keyboard');
+    kbLayout.forEach(row => {
+      const rowEl = document.createElement('div'); rowEl.className = 'kb-row';
+      row.forEach(item => {
+        if (item.type === "knob") { const knobEl = document.createElement('div'); knobEl.className = 'knob'; rowEl.appendChild(knobEl); return; }
+        if (item.type === "cwb") {
+          const cwbEl = document.createElement('div'); cwbEl.className = 'cwb-indicator';
+          cwbEl.innerHTML = `<div class="cwb-row"><div class="cwb-led"></div><span>C</span></div><div class="cwb-row"><div class="cwb-led on"></div><span>W</span></div><div class="cwb-row"><div class="cwb-led"></div><span>B</span></div>`;
+          rowEl.appendChild(cwbEl); return;
+        }
+
+        const keyEl = document.createElement('div'); keyEl.className = 'key';
+        if(["Escape", "Backspace", "Tab", "CapsLock", "ShiftLeft", "ShiftRight", "Enter", "ControlLeft", "MetaLeft", "AltLeft", "AltRight", "Fn", "Backslash", "Delete", "PageUp", "PageDown", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(item.c)) {
+          keyEl.classList.add('dark-key');
+        }
+        if (item.cls) keyEl.classList.add(item.cls);
+        keyEl.id = `key-${item.c}`; keyEl.innerText = item.l; rowEl.appendChild(keyEl);
+      });
+      kbContainer.appendChild(rowEl);
+    });
+
+    // --- Key Press & Auto Type Logic ---
+    let userPhase = true;
+    const inputBox = document.getElementById('test-input');
+    const modal = document.getElementById('my-turn-modal');
+
+    window.addEventListener('keydown', (e) => {
+      if (e.target.id === 'optional-message') return;
+
+      if(e.code === 'Space') { e.preventDefault(); if(userPhase && document.activeElement === inputBox) document.execCommand('insertText', false, ' '); }
+      if(!userPhase) { e.preventDefault(); return; } 
+      
+      const el = document.getElementById(`key-${e.code}`);
+      if (el) { el.classList.add('active'); playCreamyThock(); setTimeout(() => el.classList.remove('active'), 150); }
+      if(e.key === "Fn") { document.getElementById(`key-Fn`)?.classList.add('active'); playCreamyThock(); setTimeout(() => document.getElementById(`key-Fn`)?.classList.remove('active'), 150); }
+      if(e.key === 'Enter') { e.preventDefault(); startAutoTypeSequence(); }
+    });
+
+    function getVirtualCode(char) {
+      if (char === ' ') return 'Space'; if (char === '.') return 'Period'; if (char === ',') return 'Comma';
+      if (char === "'") return 'Quote'; if (char === ';') return 'Semicolon'; if (char === '?') return 'Slash';
+      if (/[a-zA-Z]/.test(char)) return 'Key' + char.toUpperCase(); return null;
+    }
+
+    const mySentences = [
+      "Hi Jas Thank you for accepting my gift I hope you like it",
+      "You dont need to be guilty and dont even thnk about giving back",
+      "I know how hard to not get a proper keyboard specially you type a lot in your projects and I just wanted to help",
+      "I hope that my gift can help your studies in you mini capstone your upcoming research and in the main capstone",
+      "I hope that everytime na nag tatype ka dito is naalala mo yung nag bigay sayo ay type ka AHHAHA",
+      "Kidding aside please dont get mad at me Im more than happy if you accept my gifts with all your heart",
+      "And before I get off your keyboard becuase im typing this real time xdd",
+      "I want to ask you again because the last time I ask you this is too bit early",
+      "But before that get the box of your keyboard and lift up hidden compartment in there",
+      "And open my other gift after you open it after this message click the button proceed"
+    ];
+
+    function startAutoTypeSequence() {
+      userPhase = false; inputBox.contentEditable = "false"; inputBox.innerHTML = "";
+      document.getElementById('instruction-title').innerText = "Jas read what Im typing...";
+      document.getElementById('instruction-desc').innerHTML = "";
+      modal.classList.add('show');
+      
+      setTimeout(() => {
+        modal.classList.remove('show'); 
+        setTimeout(() => {
+          inputBox.innerHTML = "<span class='typing-indicator'>typing</span>";
+          setTimeout(() => { inputBox.innerHTML = ""; typeSentence(0); }, 1000); 
+        }, 300);
+      }, 1800); 
+    }
+
+    function typeSentence(index) {
+      if (index >= mySentences.length) { 
+        document.getElementById('next-to-pendant').style.display = 'block'; 
+        return; 
+      }
+      const sentence = mySentences[index]; let charIndex = 0; inputBox.innerHTML = ""; 
+
+      function typeChar() {
+        if (charIndex < sentence.length) {
+          const char = sentence.charAt(charIndex); inputBox.innerHTML += char;
+          const code = getVirtualCode(char);
+          if(code) { 
+            const el = document.getElementById(`key-${code}`); 
+            if(el) { el.classList.add('active'); playCreamyThock(); setTimeout(() => el.classList.remove('active'), 100); } 
+          }
+          charIndex++; setTimeout(typeChar, 60 + Math.random() * 40); 
+        } else {
+          setTimeout(() => {
+            if (index + 1 < mySentences.length) { 
+              inputBox.innerHTML = "<span class='typing-indicator'>typing</span>"; 
+              setTimeout(() => typeSentence(index + 1), 900); 
+            } else { 
+              typeSentence(index + 1); 
+            }
+          }, 2400); 
+        }
+      }
+      typeChar();
+    }
+
+    // --- Screen 3: Box Open & Sentences Sequence ---
+    function openGiftBox() {
+      const wrapper = document.getElementById('gift-wrapper');
+      if (wrapper.classList.contains('open')) return; 
+      
+      wrapper.classList.add('open');
+      document.getElementById('box-instruction').style.opacity = 0;
+
+      setTimeout(playFadeSequence, 1800);
+    }
+
+    const fadeSentences = [
+      "I don't know if I should ask you this now<br>or what... and I'm scared...",
+      "And I'm still confused about<br>what you really feel about me.",
+      "So I'll take the risk to ask you again..." 
+    ];
+    let fadeIndex = 0;
+    const fadeElement = document.getElementById('fade-text-element');
+
+    function playFadeSequence() {
+      if (fadeIndex >= fadeSentences.length) {
+        
+        document.getElementById('text-zone').style.display = 'none';
+
+        // 2. Animate the pendant slowly gliding upwards (3s duration)
+        document.getElementById('pendant-zone').classList.add('hover-up');
+
+        // 3. Reveal the fading question and title
+        setTimeout(() => {
+          document.getElementById('final-question-area').style.display = 'flex';
+          playShimmerSound();
+        }, 1200); 
+        
+        // 4. Reveal buttons completely close to the question
+        setTimeout(() => {
+          const btnGroup = document.getElementById('final-buttons');
+          btnGroup.style.display = 'flex';
+          btnGroup.style.animation = 'fadeIn 1.5s forwards';
+        }, 5500);
+
+        return;
+      }
+      fadeElement.innerHTML = fadeSentences[fadeIndex];
+      fadeElement.classList.add('show');
+      
+      // Slower fade transition
+      setTimeout(() => {
+        fadeElement.classList.remove('show');
+        fadeIndex++;
+        setTimeout(playFadeSequence, 1500); 
+      }, 4200); 
+    }
+
+    // --- Global var to store answer before sending final message ---
+    let finalAnswerChoice = "";
+
+    function handleFinalAnswer(answer) {
+      finalAnswerChoice = answer;
+      goToScreen(4);
+    }
+
+    // --- Final Paper Plane Logic (Sends data to your Webhook) ---
+    function sendFinalMessage() {
+      const msgBox = document.getElementById('optional-message');
+      const msg = msgBox.value;
+      
+      // PASTE YOUR DISCORD WEBHOOK URL BELOW TO GET THE MESSAGE ON YOUR PHONE:
+      const WEBHOOK_URL = "https://discord.com/api/webhooks/1538903482159996948/Q5lC3vAcEgV9MreaHHOq8SAfSBxiWmNQxYHOCWZYwvb1yOXlCOCxhfaMI1Myu84tOA1K"; 
+      
+      if (WEBHOOK_URL) {
+        fetch(WEBHOOK_URL, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ content: `💌 **Jasmine has answered your question!**\n**Answer:** ${finalAnswerChoice}\n**Message:** ${msg || "No message left."}` })
+        }).catch(err => console.log(err));
+      }
+
+      // 1. Fade out the Outro form
+      document.getElementById('outro-content').style.opacity = '0';
+      
+      setTimeout(() => {    
+        document.getElementById('outro-content').style.display = 'none';
+        
+        // 2. Trigger Paper Plane animation
+        const plane = document.getElementById('plane-container');
+        plane.classList.add('fly');
+        
+        // 3. Reveal final JAS4U
+        setTimeout(() => {
+          document.getElementById('final-jas4u').classList.add('show');
+        }, 1500);
+
+      }, 800);
+    }
+  </script>
+</body>
+</html>
